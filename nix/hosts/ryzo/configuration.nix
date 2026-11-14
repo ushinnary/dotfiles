@@ -41,7 +41,7 @@
         "zed"
       ];
       servers = ["zed"];
-      aiAgents = true;
+      aiAgents = ["claude-code"];
     };
     gaming.enable = false;
     homelab.ollama.enable = true;

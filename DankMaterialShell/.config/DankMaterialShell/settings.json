@@ -118,19 +118,11 @@
   "matugenTemplateEmacs": false,
   "matugenTemplateZed": false,
   "osdAlwaysShowValue": true,
-  "osdPosition": 7,
+  "osdPosition": 4,
   "osdMediaPlaybackEnabled": true,
   "osdPowerProfileEnabled": true,
   "displayNameMode": "model",
-  "connectedFrameBarStyleBackups": {
-    "default": {
-      "shadowIntensity": 0,
-      "squareCorners": true,
-      "attachToScreenEdge": false,
-      "gothCornersEnabled": true,
-      "borderEnabled": false
-    }
-  },
+  "connectedFrameBarStyleBackups": {},
   "barConfigs": [
     {
       "id": "default",
@@ -225,16 +217,16 @@
         }
       ],
       "spacing": 0,
-      "innerPadding": 0,
+      "innerPadding": -8,
       "bottomGap": 0,
       "transparency": 1,
       "widgetTransparency": 1,
-      "squareCorners": false,
+      "squareCorners": true,
       "noBackground": false,
       "maximizeWidgetIcons": false,
       "maximizeWidgetText": false,
       "widgetPadding": 6,
-      "gothCornersEnabled": false,
+      "gothCornersEnabled": true,
       "gothCornerRadiusOverride": false,
       "gothCornerRadiusValue": 12,
       "borderEnabled": false,
@@ -268,9 +260,11 @@
       "useOverlayLayer": false,
       "followInterfaceStyle": true,
       "widgetFollowInterfaceStyle": true,
-      "surfaceColor": "default",
+      "surfaceColor": "s",
       "surfaceCustomColor": "#6750A4",
-      "widgetStyle": "segments"
+      "widgetStyle": "segments",
+      "island": false,
+      "dot": false
     }
   ],
   "builtInPluginSettings": {
@@ -293,7 +287,7 @@
       "trigger": "qrg"
     }
   },
-  "frameEnabled": true,
+  "frameEnabled": false,
   "frameThickness": 8,
   "frameRounding": 12,
   "frameBarSize": 28,
@@ -317,6 +311,7 @@
       "showOnLastDisplay": true,
       "position": 1,
       "mode": "compact",
+      "middleClickAction": "close",
       "taskbarAlign": "center",
       "widgetExpansion": "popout",
       "iconSize": 36,
@@ -396,5 +391,10 @@
     }
   },
   "avatarRing": "primary",
-  "audioShowStreamDevices": false
+  "audioShowStreamDevices": false,
+  "matugenSpec": "2025",
+  "matugenScheme": "scheme-tonal-spot",
+  "wellbeingEnabled": false,
+  "interfaceStyle": "classic",
+  "radiusMode": "fixed"
 }

@@ -11,6 +11,7 @@
   selectedServers = cfg.servers;
   hasEditor = editor: builtins.elem editor selectedEditors;
   hasServer = server: builtins.elem server selectedServers;
+  hasAgent = agent: builtins.elem agent cfg.aiAgents;
   hasDesktop =
     config.ushinnary.desktop.gnome
     || config.ushinnary.desktop.cosmic
@@ -56,7 +57,17 @@ in {
       default = [];
       description = "Select which development servers to install";
     };
-    aiAgents = lib.mkEnableOption "AI agent CLI tools (Claude Code, OpenCode, and Pi)";
+    aiAgents = lib.mkOption {
+      type = lib.types.listOf (
+        lib.types.enum [
+          "claude-code"
+          "opencode"
+          "pi"
+        ]
+      );
+      default = [];
+      description = "Select which AI agent CLI tools to install";
+    };
   };
 
   imports = [./nixvim/default.nix];
@@ -97,11 +108,9 @@ in {
       ++ lib.optionals hasDesktop [
         pkgs.git-credential-manager
       ]
-      ++ lib.optionals cfg.aiAgents [
-        pkgs.claude-code
-        pkgs.opencode
-        pkgs.pi-coding-agent
-      ]
+      ++ lib.optional (hasAgent "claude-code") pkgs.claude-code
+      ++ lib.optional (hasAgent "opencode") pkgs.opencode
+      ++ lib.optional (hasAgent "pi") pkgs.pi-coding-agent
       ++ lib.optional (hasEditor "vscode") pkgs.vscode;
 
     # Links nushellAutoload (and packages' own completions) into
@@ -213,30 +222,30 @@ in {
         ".ripgreprc".source = mkDotfileSymlink "ripgrep/.ripgreprc";
 
         # Claude: keep runtime state and newly created skills local to Claude.
-        ".claude/CLAUDE.md" = lib.mkIf cfg.aiAgents {
+        ".claude/CLAUDE.md" = lib.mkIf (hasAgent "claude-code") {
           source = mkDotfileSymlink "claude/.claude/CLAUDE.md";
         };
         # Store-backed snapshots prevent writes through these links from changing Pi.
-        ".claude/skills" = lib.mkIf cfg.aiAgents {
+        ".claude/skills" = lib.mkIf (hasAgent "claude-code") {
           source = ../../../pi/.pi/agent/skills;
           recursive = true;
         };
-        ".claude/checklists" = lib.mkIf cfg.aiAgents {
+        ".claude/checklists" = lib.mkIf (hasAgent "claude-code") {
           source = ../../../pi/.pi/agent/checklists;
           recursive = true;
         };
-        ".claude/PERFORMANCE_GUIDELINES.md" = lib.mkIf cfg.aiAgents {
+        ".claude/PERFORMANCE_GUIDELINES.md" = lib.mkIf (hasAgent "claude-code") {
           source = ../../../pi/.pi/agent/PERFORMANCE_GUIDELINES.md;
         };
 
         # Agent PI
-        ".pi" = lib.mkIf cfg.aiAgents {
+        ".pi" = lib.mkIf (hasAgent "pi") {
           source = mkDotfileSymlink "pi/.pi";
           recursive = true;
         };
 
         # ── Agents (shared agent configs) ────────────────────
-        ".agents" = lib.mkIf cfg.aiAgents {
+        ".agents" = lib.mkIf (hasAgent "pi") {
           source = mkDotfileSymlink "pi/.pi/agent";
           recursive = true;
         };

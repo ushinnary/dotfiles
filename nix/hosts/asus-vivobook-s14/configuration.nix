@@ -28,7 +28,7 @@
       editors = [
         "nixvim"
       ];
-      aiAgents = true;
+      aiAgents = ["claude-code"];
     };
     gaming.enable = false;
     # containers.enable = true;

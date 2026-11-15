@@ -8,6 +8,12 @@ output "BOE J560T09 0x01010101" {
     position x=0 y=0
 }
 
+// ryzo — external Acer 24" (also offers 144/165 Hz).
+output "Acer Technologies QG241Y P 6251061503W01" {
+    mode "1920x1080@120.000"
+    variable-refresh-rate
+}
+
 // asus-vivobook-s14 — built-in display.
 output "eDP-1" {
     mode "1920x1200@60"

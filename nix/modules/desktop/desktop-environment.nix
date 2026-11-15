@@ -146,6 +146,11 @@ in {
         gst_all_1.gst-libav
       ];
 
+      # Plugins above land in <profile>/lib/gstreamer-1.0, which GStreamer
+      # doesn't search on its own; wrapped apps (Nautilus' audio/video
+      # properties) otherwise only see core + base and report a missing plugin.
+      environment.profileRelativeSessionVariables.GST_PLUGIN_SYSTEM_PATH_1_0 = ["/lib/gstreamer-1.0"];
+
       home-manager.users."${vars.userName}" = {
         pkgs,
         lib,

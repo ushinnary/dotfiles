@@ -5,7 +5,7 @@
     relativenumber = true;
     shiftwidth = 2;
     tabstop = 2;
-    wrap = false;
+    wrap = true;
     swapfile = false; # Undotree
     backup = false; # Undotree
     undofile = true;
@@ -27,7 +27,6 @@
   };
 
   extraConfigLua = ''
-    vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
     vim.opt.isfname:append("@-@")
   '';
 }

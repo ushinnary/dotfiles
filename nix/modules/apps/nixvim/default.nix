@@ -31,9 +31,7 @@ in {
         plugins = true;
         nvimRuntime = true;
       };
-      nixpkgs = {
-        source = inputs.nixvim.inputs.nixpkgs;
-      };
+      nixpkgs.useGlobalPackages = true;
       clipboard = {
         register = "unnamedplus";
         providers.wl-copy.enable = true;

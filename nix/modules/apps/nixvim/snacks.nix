@@ -399,24 +399,8 @@
     # Diagnostic Navigation
     {
       mode = "n";
-      key = "]d";
-      action = "<cmd>lua vim.diagnostic.goto_next()<CR>";
-      options = {
-        desc = "Next Diagnostic";
-      };
-    }
-    {
-      mode = "n";
-      key = "[d";
-      action = "<cmd>lua vim.diagnostic.goto_prev()<CR>";
-      options = {
-        desc = "Prev Diagnostic";
-      };
-    }
-    {
-      mode = "n";
       key = "]e";
-      action = "<cmd>lua vim.diagnostic.goto_next({severity = vim.diagnostic.severity.ERROR})<CR>";
+      action = "<cmd>lua vim.diagnostic.jump({ count = 1, float = true, severity = vim.diagnostic.severity.ERROR })<CR>";
       options = {
         desc = "Next Error";
       };
@@ -424,7 +408,7 @@
     {
       mode = "n";
       key = "[e";
-      action = "<cmd>lua vim.diagnostic.goto_prev({severity = vim.diagnostic.severity.ERROR})<CR>";
+      action = "<cmd>lua vim.diagnostic.jump({ count = -1, float = true, severity = vim.diagnostic.severity.ERROR })<CR>";
       options = {
         desc = "Prev Error";
       };
@@ -432,7 +416,7 @@
     {
       mode = "n";
       key = "]w";
-      action = "<cmd>lua vim.diagnostic.goto_next({severity = vim.diagnostic.severity.WARN})<CR>";
+      action = "<cmd>lua vim.diagnostic.jump({ count = 1, float = true, severity = vim.diagnostic.severity.WARN })<CR>";
       options = {
         desc = "Next Warning";
       };
@@ -440,7 +424,7 @@
     {
       mode = "n";
       key = "[w";
-      action = "<cmd>lua vim.diagnostic.goto_prev({severity = vim.diagnostic.severity.WARN})<CR>";
+      action = "<cmd>lua vim.diagnostic.jump({ count = -1, float = true, severity = vim.diagnostic.severity.WARN })<CR>";
       options = {
         desc = "Prev Warning";
       };

@@ -35,7 +35,7 @@ pick_host() {
     nix --extra-experimental-features nix-command \
       --extra-experimental-features flakes \
       eval --impure --raw --expr \
-      'let flake = builtins.getFlake (toString ./nix); in builtins.concatStringsSep "\n" (builtins.attrNames flake.nixosConfigurations)'
+      'let flake = builtins.getFlake (toString ./nix); in builtins.concatStringsSep "\n" (builtins.filter (n: builtins.match ".*-bootstrap" n == null) (builtins.attrNames flake.nixosConfigurations))'
   )
 
   if [ "${#hosts[@]}" -eq 0 ]; then
@@ -108,10 +108,15 @@ echo
 sudo mkdir -p /mnt/tmp
 
 echo "Running nixos-install (README step 4)..."
-# Secure Boot hosts use systemd-boot for the first install, then switch to
-# Lanzaboote after keys have been created. --impure makes INITIAL_INSTALL
-# visible to the flake evaluation.
-sudo env "INITIAL_INSTALL=1" "PATH=$PATH" "TMPDIR=/mnt/tmp" "XDG_CACHE_HOME=$XDG_CACHE_HOME" "NIX_STATE_DIR=$NIX_STATE_DIR" nixos-install --impure --store "$INSTALL_NIX_STORE" --root /mnt --flake "$FLAKE_PATH#$HOST_NAME"
+# Secure Boot hosts use a *-bootstrap target (systemd-boot) for the first
+# install, then switch to Lanzaboote after keys have been created.
+INSTALL_TARGET="$(
+  nix --extra-experimental-features nix-command \
+    --extra-experimental-features flakes \
+    eval --impure --raw --expr \
+    "let flake = builtins.getFlake (toString ./nix); in if builtins.hasAttr \"${HOST_NAME}-bootstrap\" flake.nixosConfigurations then \"${HOST_NAME}-bootstrap\" else \"${HOST_NAME}\""
+)"
+sudo env "PATH=$PATH" "TMPDIR=/mnt/tmp" "XDG_CACHE_HOME=$XDG_CACHE_HOME" "NIX_STATE_DIR=$NIX_STATE_DIR" nixos-install --store "$INSTALL_NIX_STORE" --root /mnt --flake "$FLAKE_PATH#$INSTALL_TARGET"
 
 echo
 echo "Set password for user '$USERNAME' in the newly installed system:"

@@ -9,8 +9,6 @@
     ./yazi.nix
     ./toggleterm.nix
     ./bufferline.nix
-    ./notify.nix
-    ./ts-comments.nix
     ./lsp/blink.nix
     ./lsp/lsp.nix
     ./lsp/ast_grep.nix

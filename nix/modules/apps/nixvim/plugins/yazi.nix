@@ -3,7 +3,6 @@
     enable = true;
     autoLoad = true;
     settings = {
-      log_level = "debug";
       open_for_directories = false;
       enable_mouse_support = true;
       floating_window_scaling_factor = 1;

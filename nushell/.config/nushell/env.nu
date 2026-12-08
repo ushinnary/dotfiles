@@ -93,12 +93,9 @@ $env.NU_PLUGIN_DIRS = [
 # $env.PATH = ($env.PATH | uniq)
 #
 # PATH (~/dotfiles/bins), DOCKER_HOST and CARAPACE_BRIDGES come from the Nix
-# config, shared with bash and GUI apps. Starship, zoxide and the devenv hook
+# config, shared with bash and GUI apps. Starship, zoxide, devenv and carapace
 # are generated into the vendor autoload dir by nix/modules/apps/dev.nix.
 $env.FREETYPE_PROPERTIES = 'cff:no-stem-darkening=0'
 $env.DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = 1
 $env.VISUAL = "nvim"
 $env.EDITOR = "nvim"
-
-mkdir $"($nu.cache-dir)"
-carapace _carapace nushell | save --force $"($nu.cache-dir)/carapace.nu"

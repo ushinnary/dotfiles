@@ -12,12 +12,9 @@
     ../../modules/default.nix
   ];
 
-  # Unlocks the overclock/undervolt controls LACT uses (sets the
-  # amdgpu.ppfeaturemask kernel param).
-  hardware.amdgpu.overdrive = {
-    enable = true;
-    ppfeaturemask = "0xffffffff";
-  };
+  # Unlocks the overclock/undervolt controls LACT uses (defaults to
+  # 0xfffd7fff, enabling Overdrive while masking unstable PowerPlay bits).
+  hardware.amdgpu.overdrive.enable = true;
 
   networking.hostName = "ryzo";
 
@@ -41,7 +38,7 @@
         "zed"
       ];
       servers = ["zed"];
-      aiAgents = ["claude-code"];
+      aiAgents = ["antigravity-hub"];
     };
     gaming.enable = false;
     homelab.ollama.enable = true;

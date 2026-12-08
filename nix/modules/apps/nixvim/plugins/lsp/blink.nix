@@ -13,7 +13,7 @@
             "sort_text"
           ];
           prebuilt_binaries = {
-            download = true;
+            download = false;
           };
         };
         keymap = {

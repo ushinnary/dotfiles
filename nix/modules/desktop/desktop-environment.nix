@@ -6,8 +6,8 @@
   ...
 }: let
   cfg = config.ushinnary.desktop;
-  electronFlagsSrc = "${../../../electron/.config/electron-flags.conf}";
   edgeFlagsAmdSrc = "${../../../flatpaks/.var/app/com.microsoft.Edge/config/edge-flags-amd.conf}";
+  edgeFlagsPath = "/home/${vars.userName}/.var/app/com.microsoft.Edge/config/edge-flags.conf";
 
   # Flatpak sandboxes see the host fonts but not /etc/fonts, so generic
   # families (sans-serif, system-ui, …) fell back to DejaVu Sans. Fontconfig
@@ -114,8 +114,10 @@ in {
 
       # Loads i2c-dev and grants the i2c group access (ddcutil brightness).
       hardware.i2c.enable = true;
+      # Disable USB autosuspend for HID devices (keyboards/mice) only so
+      # they don't disconnect while letting Bluetooth/webcam/hubs suspend.
       services.udev.extraRules = ''
-        ACTION=="add", SUBSYSTEM=="usb", ATTR{power/control}="on"
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="03", TEST=="../power/control", ATTR{../power/control}="on"
       '';
       users.users."${vars.userName}".extraGroups = [
         "i2c"
@@ -154,6 +156,7 @@ in {
       home-manager.users."${vars.userName}" = {
         pkgs,
         lib,
+        mkDotfileSymlink,
         ...
       }: {
         # Single cursor definition for apps: XCURSOR_* (XWayland, Electron,
@@ -183,39 +186,26 @@ in {
           run install -Dm644 ${flatpakFontsConf} ${lib.escapeShellArg flatpakFontsConfPath}
         '';
 
+        xdg.configFile."electron-flags.conf".source =
+          mkDotfileSymlink "electron/.config/electron-flags.conf";
+
+        # Flatpak Edge cannot follow symlinks outside ~/.var/app/com.microsoft.Edge,
+        # so copy the file on switch (and clean it up if AMD GPU is disabled).
+        home.activation.edgeWaylandFlags = lib.hm.dag.entryAfter ["writeBoundary"] (
+          if config.ushinnary.gpu.amd.enable
+          then ''
+            run install -Dm644 ${edgeFlagsAmdSrc} ${lib.escapeShellArg edgeFlagsPath}
+          ''
+          else ''
+            run rm -f ${lib.escapeShellArg edgeFlagsPath}
+          ''
+        );
+
         dconf.settings = {
           "org/gnome/desktop/interface" = {
             font-name = "Google Sans Flex 11";
             document-font-name = "Google Sans Flex 11";
             monospace-font-name = "Google Sans Code 10";
-          };
-        };
-
-        systemd.user.services.copy-wayland-flags = {
-          Unit = {
-            Description = "Copy Electron and Edge flags for Wayland sessions";
-            After = ["graphical-session.target"];
-            PartOf = ["graphical-session.target"];
-          };
-
-          Install = {
-            WantedBy = ["graphical-session.target"];
-          };
-
-          Service = {
-            Type = "oneshot";
-            ExecStart = "${pkgs.writeShellScript "copy-wayland-flags" ''
-              set -eu
-
-              if [ "''${XDG_SESSION_TYPE:-}" != "wayland" ] && [ -z "''${WAYLAND_DISPLAY:-}" ]; then
-                exit 0
-              fi
-
-              ${pkgs.coreutils}/bin/install -Dm644 ${electronFlagsSrc} "$HOME/.config/electron-flags.conf"
-              ${lib.optionalString config.ushinnary.gpu.amd.enable ''
-                ${pkgs.coreutils}/bin/install -Dm644 ${edgeFlagsAmdSrc} "$HOME/.var/app/com.microsoft.Edge/config/edge-flags.conf"
-              ''}
-            ''}";
           };
         };
       };
@@ -237,11 +227,18 @@ in {
         description = "Add Flathub and update Flatpak apps and runtimes";
         after = ["network-online.target"];
         wants = ["network-online.target"];
-        path = [pkgs.flatpak];
+        path = [
+          pkgs.flatpak
+          pkgs.networkmanager
+        ];
         serviceConfig = {
           Type = "oneshot";
         };
         script = ''
+          if ! nm-online -q -t 0; then
+            echo "Network offline; skipping Flatpak update."
+            exit 0
+          fi
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak update --system -y --noninteractive
         '';
@@ -252,7 +249,6 @@ in {
         timerConfig = {
           OnBootSec = "5m";
           OnUnitActiveSec = "1d";
-          Persistent = true;
           RandomizedDelaySec = "15m";
         };
       };

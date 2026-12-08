@@ -34,8 +34,8 @@ The ASUS host now uses a declarative `disko` layout:
 - disk device: `/dev/nvme0n1`
 - partitioning: GPT
 - encryption: LUKS on the main system partition
-- filesystem: btrfs subvolumes (`/`, `/home`, `/nix`, `/.swapvol`)
-- swap: 16G swapfile on `/.swapvol`
+- filesystem: btrfs subvolumes (`/`, `/home`, `/nix`)
+- swap: zram only (no disk swapfile)
 
 By default, this setup prompts for your LUKS passphrase at boot.
 
@@ -88,7 +88,7 @@ sudo nix --experimental-features "nix-command flakes" run github:nix-community/d
 ### 4. Install NixOS from the flake
 
 ```bash
-sudo env INITIAL_INSTALL=1 nixos-install --impure --flake ./nix#asus-vivobook-s14
+sudo nixos-install --flake ./nix#asus-vivobook-s14-bootstrap
 reboot
 ```
 
@@ -99,8 +99,8 @@ On first boot, enter the LUKS passphrase you set during formatting.
 A reusable module exists at `nix/modules/hardware/secure-boot.nix` and is imported centrally.
 The ASUS host enables it with `ushinnary.hardware.secureBoot = true`.
 
-Fresh installs use `INITIAL_INSTALL=1` with `--impure` so systemd-boot remains active until
-Secure Boot keys are created. The installer script already supplies these flags.
+Fresh installs use the pure `asus-vivobook-s14-bootstrap` target so systemd-boot remains active until
+Secure Boot keys are created. The installer script automatically picks `*-bootstrap` when present.
 
 ### 1. Create Secure Boot keys
 

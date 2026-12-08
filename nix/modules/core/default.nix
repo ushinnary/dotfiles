@@ -10,6 +10,7 @@
   ];
 
   # Basic system settings
+  nixpkgs.config.allowUnfree = true;
   time.timeZone = lib.mkDefault "Europe/Paris";
   # Flatpak can't parse NixOS' /etc/localtime -> /etc/zoneinfo/<tz> symlink
   # chain, so sandboxes fall back to UTC. Exporting TZ fixes them.

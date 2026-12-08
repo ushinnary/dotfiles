@@ -395,6 +395,6 @@
   "matugenSpec": "2025",
   "matugenScheme": "scheme-tonal-spot",
   "wellbeingEnabled": false,
-  "interfaceStyle": "classic",
-  "radiusMode": "fixed"
+  "interfaceStyle": "expressive",
+  "radiusMode": "scale"
 }

@@ -1,6 +1,6 @@
 {
   device,
-  swapSize ? "16G",
+  swapSize ? "0G",
   isSsd ? true,
   luks ? true, # 1. Added luks parameter with true by default
 }: {
@@ -19,7 +19,6 @@
           mountOptions = [
             "compress=zstd"
             "noatime"
-            "subvol=root"
           ];
         };
 
@@ -28,7 +27,6 @@
           mountOptions = [
             "compress=zstd"
             "noatime"
-            "subvol=home"
           ];
         };
 
@@ -37,20 +35,13 @@
           mountOptions = [
             "compress=zstd"
             "noatime"
-            "subvol=nix"
           ];
         };
       }
       // lib.optionalAttrs (swapSize != "0G") {
         "/swap" = {
           mountpoint = "/.swapvol";
-          mountOptions =
-            [
-              "noatime"
-              "nodatacow"
-              "nodatasum"
-            ]
-            ++ lib.optionals isSsd ["discard=async"];
+          mountOptions = ["noatime"];
           swap.swapfile.size = swapSize;
         };
       };
@@ -109,11 +100,7 @@ in {
             # 4. If luks is false, map btrfsContent directly to the partition root
             root = {
               size = "100%";
-              content =
-                btrfsContent
-                // {
-                  mountpoint = "/partition-root";
-                };
+              content = btrfsContent;
             };
           }
         );

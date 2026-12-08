@@ -56,16 +56,6 @@
     }
     # Buffer
     {
-      key = "<S-h>";
-      mode = ["n"];
-      action = "<cmd>bprevious<cr>";
-    }
-    {
-      key = "<S-l>";
-      mode = ["n"];
-      action = "<cmd>bnext<cr>";
-    }
-    {
       key = "<leader>bb";
       mode = ["n"];
       action = "<cmd>e #<cr>";

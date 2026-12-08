@@ -7,7 +7,6 @@
 }: let
   cfg = config.ushinnary.hardware.secureBoot;
   sbctlPath = "/var/lib/sbctl";
-  initialInstall = builtins.getEnv "INITIAL_INSTALL" == "1";
 in {
   imports = [inputs.lanzaboote.nixosModules.lanzaboote];
 
@@ -15,12 +14,12 @@ in {
 
   # Gate behind the option so hosts without enrolled keys (e.g. ryzo) stay on systemd-boot.
   config = lib.mkIf cfg {
-    # During initial install keep systemd-boot active; switch to lanzaboote after first rebuild.
-    boot.loader.systemd-boot.enable = lib.mkOverride 50 initialInstall;
+    boot.loader.systemd-boot.enable = lib.mkForce false;
 
     boot.lanzaboote = {
-      enable = !initialInstall;
+      enable = true;
       pkiBundle = sbctlPath;
+      configurationLimit = 3;
     };
 
     environment.systemPackages = [

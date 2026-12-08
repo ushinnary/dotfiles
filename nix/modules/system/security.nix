@@ -58,9 +58,9 @@ in {
 
       # ── Kernel hardening (sysctl) ───────────────────────────────
       boot.kernel.sysctl = {
-        # — Anti-spoofing (reverse-path filter) —
-        "net.ipv4.conf.all.rp_filter" = 1;
-        "net.ipv4.conf.default.rp_filter" = 1;
+        # — Loose reverse-path filter (permits asymmetric Tailscale/WireGuard routing) —
+        "net.ipv4.conf.all.rp_filter" = 2;
+        "net.ipv4.conf.default.rp_filter" = 2;
 
         # — Reject ICMP redirects (MITM protection) —
         "net.ipv4.conf.all.accept_redirects" = 0;
@@ -104,6 +104,7 @@ in {
         "kernel.yama.ptrace_scope" = 1;
         "kernel.sysrq" = 176;
         "net.core.bpf_jit_harden" = 2;
+        "fs.suid_dumpable" = 0;
       };
 
       # ── Prevent core dumps (may leak secrets) ───────────────────
@@ -115,6 +116,10 @@ in {
           value = "0";
         }
       ];
+      systemd.coredump.settings.Coredump = {
+        Storage = "none";
+        ProcessSizeMax = "0";
+      };
 
       # ── Restrict su to wheel group only ─────────────────────────
       security.pam.services.su.requireWheel = true;

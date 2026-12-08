@@ -16,7 +16,10 @@ in {
         enable = true;
         # LLMNR answers can be spoofed by anyone on the local network
         # (e.g. public Wi-Fi); mDNS via Avahi covers .local lookups.
-        settings.Resolve.LLMNR = "no";
+        settings.Resolve = {
+          LLMNR = "no";
+          DNSOverTLS = "opportunistic";
+        };
       };
       kmscon.enable = true;
       openssh = {

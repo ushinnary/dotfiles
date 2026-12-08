@@ -975,4 +975,3 @@ def "cargo search" [ query: string, --limit=10] {
 }
 
 source alias.nu
-source $"($nu.cache-dir)/carapace.nu"

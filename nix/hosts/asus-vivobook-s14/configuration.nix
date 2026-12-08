@@ -5,7 +5,7 @@
     # LUKS-encrypted Btrfs layout:
     (import ../../modules/hardware/disko-luks-btrfs.nix {
       device = "/dev/nvme0n1";
-      swapSize = "16G";
+      swapSize = "0G";
       isSsd = true;
     })
     ../../modules/default.nix
@@ -41,6 +41,8 @@
     chargeUpto = 80;
     enableChargeUptoScript = true;
   };
+
+  systemd.services.flatpak-update.unitConfig.ConditionACPower = true;
 
   # Home Manager Setup
   home-manager.users."${vars.userName}" = {

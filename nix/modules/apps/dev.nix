@@ -33,6 +33,7 @@
     ${lib.getExe pkgs.starship} init nu > $dir/starship-init.nu
     ${lib.getExe pkgs.zoxide} init nushell > $dir/zoxide-init.nu
     ${lib.getExe pkgs.devenv} hook nu > $dir/devenv-hook.nu
+    ${lib.getExe pkgs.carapace} _carapace nushell | sed 's|"/homeless-shelter|$"($env.HOME)|g' > $dir/carapace-init.nu
   '';
 in {
   options.ushinnary.dev = {
@@ -60,6 +61,7 @@ in {
     aiAgents = lib.mkOption {
       type = lib.types.listOf (
         lib.types.enum [
+          "antigravity-hub"
           "claude-code"
           "opencode"
           "pi"
@@ -77,7 +79,6 @@ in {
       [
         pkgs.ast-grep
 
-        pkgs.ghostty
         pkgs.vim
 
         pkgs.yazi
@@ -106,8 +107,10 @@ in {
         pkgs.markdown-oxide
       ]
       ++ lib.optionals hasDesktop [
+        pkgs.ghostty
         pkgs.git-credential-manager
       ]
+      ++ lib.optional (hasAgent "antigravity-hub") pkgs.antigravity-hub
       ++ lib.optional (hasAgent "claude-code") pkgs.claude-code
       ++ lib.optional (hasAgent "opencode") pkgs.opencode
       ++ lib.optional (hasAgent "pi") pkgs.pi-coding-agent
@@ -176,7 +179,7 @@ in {
       programs = {
         carapace = {
           enable = true;
-          enableNushellIntegration = true;
+          enableNushellIntegration = false;
           enableBashIntegration = true;
         };
       };
